@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { useNow } from '@vueuse/core';
 import type { WalineComment, WalineCommentStatus } from '@waline/api';
-import { computed, inject } from 'vue';
+import { computed, inject, ref } from 'vue';
 
 import { useLikeStorage, useUserInfo } from '../composables/index.js';
-import { annotationKey, configKey } from '../config/index.js';
+import { annotationKey, configKey, nowKey } from '../config/index.js';
 import { annotationLabel } from '../utils/annotationLabel.js';
 import type { CommentSubmitHandler } from '../utils/commentSubmission.js';
 import { getTimeAgo, isLinkHttp } from '../utils/index.js';
@@ -51,7 +50,7 @@ const commentStatus: WalineCommentStatus[] = ['approved', 'waiting', 'spam'];
 const config = inject(configKey)!;
 const inPanel = inject(annotationKey, null);
 const likes = useLikeStorage();
-const now = useNow();
+const now = inject(nowKey, () => ref(new Date()), true);
 const userInfo = useUserInfo();
 
 const locale = computed(() => config.value.locale);

@@ -128,7 +128,7 @@ const previewText = ref('');
 const wordNumber = ref(0);
 
 const searchResults = reactive({
-  loading: true,
+  loading: false,
   list: [] as WalineSearchResult,
 });
 
@@ -579,11 +579,13 @@ watch(showGif, async (value) => {
   // set loading state
   searchResults.loading = true;
 
-  // display default results
-  searchResults.list = await (searchOptions.default?.() ?? searchOptions.search(''));
-
-  // clear loading state
-  searchResults.loading = false;
+  try {
+    // display default results
+    searchResults.list = await (searchOptions.default?.() ?? searchOptions.search(''));
+  } finally {
+    // clear loading state
+    searchResults.loading = false;
+  }
 });
 
 // An edit can contain another author's raw Markdown. Only preview edits
@@ -831,7 +833,12 @@ onMounted(() => {
           </button>
         </div>
 
-        <div ref="gif-popup" class="wl-gif-popup" :class="{ display: showGif }">
+        <div
+          v-if="config.search"
+          ref="gif-popup"
+          class="wl-gif-popup"
+          :class="{ display: showGif }"
+        >
           <input
             ref="gif-search"
             type="text"
@@ -848,7 +855,7 @@ onMounted(() => {
             @scroll="onImageWallScroll"
           />
 
-          <div v-if="searchResults.loading" class="wl-loading">
+          <div v-if="showGif && searchResults.loading" class="wl-loading">
             <LoadingIcon :size="30" />
           </div>
         </div>

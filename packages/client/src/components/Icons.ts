@@ -180,31 +180,21 @@ export const LoadingIcon: FunctionalComponent<{ size?: number }> = ({ size = 100
   h(
     'svg',
     {
+      class: 'wl-loading-icon',
       width: size,
       height: size,
       viewBox: '0 0 100 100',
       preserveAspectRatio: 'xMidYMid',
     },
-    h(
-      'circle',
-      {
-        cx: 50,
-        cy: 50,
-        fill: 'none',
-        stroke: 'currentColor',
-        strokeWidth: '4',
-        r: '40',
-        'stroke-dasharray': '85 30',
-      },
-      h('animateTransform', {
-        attributeName: 'transform',
-        type: 'rotate',
-        repeatCount: 'indefinite',
-        dur: '1s',
-        values: '0 50 50;360 50 50',
-        keyTimes: '0;1',
-      }),
-    ),
+    h('circle', {
+      cx: 50,
+      cy: 50,
+      fill: 'none',
+      stroke: 'currentColor',
+      strokeWidth: '4',
+      r: '40',
+      'stroke-dasharray': '85 30',
+    }),
   );
 
 export const GifIcon: FunctionalComponent = () =>

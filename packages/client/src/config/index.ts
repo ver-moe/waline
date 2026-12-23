@@ -10,6 +10,8 @@ export const annotationKey: InjectionKey<{
 
 export const configKey: InjectionKey<ComputedRef<WalineConfig>> = Symbol('waline-config');
 
+export const nowKey: InjectionKey<Ref<Date>> = Symbol('waline-now');
+
 export * from './default.js';
 export * from './highlighter.js';
 export * from './i18n/index.js';

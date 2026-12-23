@@ -1,7 +1,7 @@
 <script setup lang="ts">
 //
 
-import { useStyleTag, watchImmediate } from '@vueuse/core';
+import { useDocumentVisibility, useIntervalFn, useStyleTag, watchImmediate } from '@vueuse/core';
 import type { WalineComment, WalineCommentStatus, WalineRootComment } from '@waline/api';
 import { deleteComment, getComment, updateComment } from '@waline/api';
 import {
@@ -11,12 +11,13 @@ import {
   provide,
   reactive,
   ref,
+  shallowRef,
   useTemplateRef,
   watch,
 } from 'vue';
 
 import { useLikeStorage, useUserInfo } from '../composables/index.js';
-import { configKey, sortingMethods, sortKeyMap } from '../config/index.js';
+import { configKey, nowKey, sortingMethods, sortKeyMap } from '../config/index.js';
 import type { WalineCommentSorting, WalineProps } from '../typings/index.js';
 import type { CommentSubmitHandler } from '../utils/commentSubmission.js';
 import { applyCommentSubmission, removeReplies } from '../utils/commentSubmission.js';
@@ -299,7 +300,31 @@ watch(
     if (config.value.annotation) refreshComments();
   },
 );
+const now = shallowRef(new Date());
+const { pause: pauseNow, resume: resumeNow } = useIntervalFn(
+  () => {
+    now.value = new Date();
+  },
+  60000,
+  { immediate: false },
+);
+const visibility = useDocumentVisibility();
+
+watch(
+  [(): boolean => data.value.length > 0, visibility],
+  ([hasComments, state]) => {
+    if (hasComments && state === 'visible') {
+      now.value = new Date();
+      resumeNow();
+    } else {
+      pauseNow();
+    }
+  },
+  { immediate: true },
+);
+
 provide(configKey, config);
+provide(nowKey, now);
 
 onMounted(async () => {
   watchImmediate(
